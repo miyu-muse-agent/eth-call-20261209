@@ -36,6 +36,16 @@ def self_check(text: str) -> None:
         sys.exit("call must contain its key catalyst")
     if not re.search(r"\$\d[\d,]*", text):
         sys.exit("call must contain an exact invalidation price level")
+    # Internal consistency for a bounce (long) call: the invalidation
+    # level must sit below the bounce target, otherwise the call
+    # contradicts itself the moment it is written.
+    target = re.search(r"bounces? to \$([\d,]+)", text, re.I)
+    invalid = re.search(r"closes below \$([\d,]+)", text, re.I)
+    if target and invalid:
+        if float(invalid.group(1).replace(",", "")) >= float(
+            target.group(1).replace(",", "")
+        ):
+            sys.exit("invalidation level must be below the bounce target")
 
 
 def main() -> None:
